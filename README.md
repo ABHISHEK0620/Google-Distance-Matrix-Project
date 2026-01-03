@@ -1,59 +1,172 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 🚀 Laravel 12 – Async Distance Matrix Calculator
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**Queue-based Laravel 12 application that calculates distance and travel time between multiple locations using Google Distance Matrix API with async processing, caching, and robust error handling.**
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 📌 Project Overview
+This project demonstrates real-world Laravel development using **asynchronous queues**, **external API integration**, and **clean architecture**.  
+It is designed as an **interview-ready submission** showcasing production-grade practices.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## ✨ Key Features
+- Multiple origins & destinations support
+- Google Distance Matrix API integration
+- Queue-based asynchronous processing
+- Caching to reduce API cost
+- Rate limiting & graceful error handling
+- Clean UI with Blade, Tailwind CSS & SweetAlert
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## 🧱 Tech Stack
+- **Framework:** Laravel 12
+- **Language:** PHP 8.2+
+- **Frontend:** Blade, Tailwind CSS, JavaScript
+- **Queue:** Laravel Database Queue
+- **HTTP Client:** Laravel HTTP Client (Guzzle internally)
+- **Cache:** Laravel Cache
+- **API:** Google Distance Matrix API
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-## Laravel Sponsors
+## 📦 Requirements
+- PHP >= 8.2
+- Composer
+- MySQL / SQLite
+- Google Cloud account (Distance Matrix API enabled)
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+---
 
-### Premium Partners
+## 🔑 Google Distance Matrix API Setup
+1. Go to Google Cloud Console
+2. Create a new project
+3. Enable **Distance Matrix API**
+4. Enable billing (required by Google)
+5. Generate an API key
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Add the key to your `.env` file:
 
-## Contributing
+```
+GOOGLE_MAPS_API_KEY=your_api_key_here
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Update `config/services.php`:
 
-## Code of Conduct
+```php
+'google' => [
+    'maps_api_key' => env('GOOGLE_MAPS_API_KEY'),
+],
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+---
 
-## Security Vulnerabilities
+## ▶️ Installation & Running Locally
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### 1️⃣ Clone Repository
+```bash
+git clone https://github.com/your-username/your-repo-name.git
+cd your-repo-name
+```
 
-## License
+### 2️⃣ Install Dependencies
+```bash
+composer install
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+> ⚠️ Do NOT upload the `vendor/` folder to GitHub.
+
+---
+
+### 3️⃣ Environment Setup
+```bash
+cp .env.example .env
+php artisan key:generate
+```
+
+Configure database credentials in `.env`.
+
+---
+
+### 4️⃣ Run Migrations
+```bash
+php artisan migrate
+```
+
+This creates the `jobs` and `failed_jobs` tables for queue processing.
+
+---
+
+### 5️⃣ Start the Application
+
+**Terminal 1:**
+```bash
+php artisan serve
+```
+
+**Terminal 2:**
+```bash
+php artisan queue:work
+```
+
+Open in browser:
+```
+http://127.0.0.1:8000
+```
+
+---
+
+## 🔁 Application Workflow
+1. User submits origins & destinations
+2. Request is validated
+3. Job is dispatched to queue
+4. Background worker calls Google API
+5. Result is cached
+6. UI polls and displays result or error
+
+---
+
+## 🛡 Error Handling & Edge Cases
+| Scenario | Handling |
+|--------|---------|
+| Invalid API key | Error alert |
+| Rate limit exceeded | Retry + alert |
+| Invalid address | Route-level error |
+| API down | Graceful failure |
+
+---
+
+## 📂 Project Structure (Simplified)
+```
+app/
+ ├── Http/Controllers
+ ├── Jobs
+ ├── Services
+resources/views
+routes/web.php
+```
+
+---
+
+## 🧪 Testing
+- Service-level unit tests
+- HTTP client mocking for Google API
+- Error case validation
+
+---
+
+## 📤 Deployment Notes
+- Suitable for shared hosting (Hostinger)
+- Use cron-based queue processing
+- API keys managed via environment variables
+
+---
+
+## 👤 Author
+**Abhishek Verma**  
+Laravel Developer
+
+---
+
+
